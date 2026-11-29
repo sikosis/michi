@@ -4,10 +4,12 @@
 #include "Project.h"
 
 #include <BeBuild.h>
+#include <MessageRunner.h>
 #include <Node.h>
 #include <View.h>
 
 #include <vector>
+#include <memory>
 
 class _EXPORT ProjectReplicantView : public BView {
 public:
@@ -18,6 +20,7 @@ public:
 	static BArchivable* Instantiate(BMessage* archive);
 	status_t Archive(BMessage* archive, bool deep = true) const override;
 	void AttachedToWindow() override;
+	void DetachedFromWindow() override;
 	void Draw(BRect updateRect) override;
 	void MessageReceived(BMessage* message) override;
 	void MouseDown(BPoint where) override;
@@ -32,6 +35,7 @@ private:
 	std::vector<Project> fProjects;
 	node_ref fWatchedDirectory;
 	bool fWatching;
+	std::unique_ptr<BMessageRunner> fRefreshRunner;
 };
 
 #endif

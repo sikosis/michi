@@ -40,8 +40,8 @@ whether they were modified within the last 30 days.
 Double-click a project to edit it, or right-click it for Edit and Delete actions.
 The bottom-right **Replicant** button offers two-project, five-project, and large
 read-only displays. Enable **Show Replicants** in Deskbar, then drag the display's
-corner handle onto the Desktop. Replicants watch the project directory and
-refresh when projects change.
+corner handle onto the Desktop. Replicants refresh when projects are added,
+edited, or removed, and also check for changes every 30 seconds.
 
 The SVG in `artwork/` is the editable icon source. The Deskbar item draws the
 same winding-path mark with native Haiku drawing calls so it remains sharp at

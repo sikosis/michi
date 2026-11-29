@@ -19,6 +19,8 @@ constexpr float kDraggerSize = 8;
 constexpr float kInset = 12;
 constexpr float kHeaderHeight = 34;
 constexpr float kRowHeight = 42;
+constexpr uint32 kMsgRefreshProjects = 'rfrp';
+constexpr bigtime_t kRefreshInterval = 30 * 1000000;
 
 rgb_color
 Unpack(uint32 value) {
@@ -74,6 +76,18 @@ ProjectReplicantView::AttachedToWindow() {
 	SetLowColor(B_TRANSPARENT_COLOR);
 	_StartWatching();
 	_Reload();
+	BMessage refresh(kMsgRefreshProjects);
+	fRefreshRunner = std::make_unique<BMessageRunner>(BMessenger(this), &refresh,
+		kRefreshInterval);
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+void
+ProjectReplicantView::DetachedFromWindow() {
+	fRefreshRunner.reset();
+	_StopWatching();
+	BView::DetachedFromWindow();
 }
 //---------------------------------------------------------------------------------------------------------------------------------//
 
@@ -142,6 +156,11 @@ ProjectReplicantView::Draw(BRect updateRect) {
 
 void
 ProjectReplicantView::MessageReceived(BMessage* message) {
+	if (message->what == kMsgRefreshProjects) {
+		_StartWatching();
+		_Reload();
+		return;
+	}
 	if (message->what == B_NODE_MONITOR) {
 		_Reload();
 		return;
@@ -194,7 +213,8 @@ ProjectReplicantView::_StartWatching() {
 		return;
 	BEntry directory(fStore.DirectoryPath().Path());
 	if (directory.GetNodeRef(&fWatchedDirectory) == B_OK
-		&& watch_node(&fWatchedDirectory, B_WATCH_DIRECTORY, BMessenger(this)) == B_OK) {
+		&& watch_node(&fWatchedDirectory, B_WATCH_DIRECTORY | B_WATCH_CHILDREN
+			| B_WATCH_ATTR | B_WATCH_STAT, BMessenger(this)) == B_OK) {
 		fWatching = true;
 	}
 }
