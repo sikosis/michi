@@ -19,6 +19,9 @@ directory and refreshes its MIME metadata. Set `INSTALL_DIR` to override the
 destination. `make hpkg` builds `michi-<version>-<revision>-<arch>.hpkg` in the
 source directory, using the architecture reported by `getarch`.
 
+The interactive build script, `build.sh`, asks any running copy of michi to
+quit before running `make clean`.
+
 Launch `michi` once to install its Deskbar item. Closing the main window leaves
 the Deskbar item installed; hovering over it shows the current project count.
 Choose **Quit** from its context menu to remove it.
@@ -36,6 +39,9 @@ The default ordering is modified time, oldest first. Settings can switch
 between created or modified time and reverse the direction. The main window can
 filter projects by completion, by whether they were modified today, or by
 whether they were modified within the last 30 days.
+The **Search** field narrows the list by project name as you type. It ignores
+letter case and works alongside the selected filter. Clear it to see all
+projects allowed by that filter.
 
 Double-click a project to edit it, or right-click it for Edit and Delete actions.
 The bottom-right **Replicant** button offers two-project, five-project, and large

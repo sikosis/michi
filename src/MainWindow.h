@@ -11,6 +11,7 @@
 class BButton;
 class BListView;
 class BStringView;
+class BTextControl;
 
 class MainWindow : public BWindow {
     public:
@@ -28,12 +29,15 @@ class MainWindow : public BWindow {
         void _ShowReplicant(float width, float height);
         void _ShowReplicantMenu();
         bool _MatchesFilter(const Project& project) const;
+        void _RefreshProjectList();
         void _UpdateEmptyState();
 
         ProjectStore& fStore;
         Settings& fSettings;
+        std::vector<Project> fAllProjects;
         std::vector<Project> fProjects;
         BListView* fList;
+        BTextControl* fSearch;
         BStringView* fEmpty;
         BButton* fReplicant;
         node_ref fWatchedDirectory;

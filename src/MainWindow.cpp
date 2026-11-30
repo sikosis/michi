@@ -18,12 +18,15 @@
 #include <PopUpMenu.h>
 #include <ScrollView.h>
 #include <StringView.h>
+#include <TextControl.h>
 
 #include <algorithm>
 #include <ctime>
 #include <cstring>
 
 namespace {
+constexpr uint32 kMsgSearchProjects = 'srch';
+
 enum : uint32 {
 	kSmallReplicant = 'rpsm',
 	kMediumReplicant = 'rpmd',
@@ -115,6 +118,9 @@ MainWindow::MainWindow(ProjectStore& store, Settings& settings)
 	filterMenu->ItemAt(0)->SetMarked(true);
 	filterMenu->SetTargetForItems(this);
 	BMenuField* filterField = new BMenuField("Filter:", filterMenu);
+	fSearch = new BTextControl("project_search", "Search:", "", nullptr);
+	fSearch->SetModificationMessage(new BMessage(kMsgSearchProjects));
+	fSearch->SetTarget(this);
 
 	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
 		.SetInsets(B_USE_WINDOW_INSETS)
@@ -123,6 +129,7 @@ MainWindow::MainWindow(ProjectStore& store, Settings& settings)
 			.AddGlue()
 			.Add(filterField)
 		.End()
+		.Add(fSearch)
 		.Add(fEmpty)
 		.Add(new BScrollView("project_scroll", fList, 0, false, true), 1)
 		.AddGroup(B_HORIZONTAL)
@@ -150,18 +157,31 @@ MainWindow::~MainWindow() {
 
 
 void MainWindow::Reload() {
-	fList->MakeEmpty();
-	status_t status = fStore.LoadAll(fProjects);
+	status_t status = fStore.LoadAll(fAllProjects);
 	if (status != B_OK) {
 		BString message("michi could not read its Project Folder: ");
 		message << strerror(status);
 		(new BAlert("michi", message.String(), "OK"))->Go();
 	}
-	bool hasProjects = !fProjects.empty();
-	fProjects.erase(std::remove_if(fProjects.begin(), fProjects.end(),
-		[this](const Project& project) { return !_MatchesFilter(project); }), fProjects.end());
-	fEmpty->SetText(hasProjects
-		? "No Projects Match this Filter."
+	_RefreshProjectList();
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+void MainWindow::_RefreshProjectList() {
+	while (BListItem* item = fList->RemoveItem(int32(0)))
+		delete item;
+	fProjects.clear();
+	BString query(fSearch->Text());
+	query.Trim();
+	for (const Project& project : fAllProjects) {
+		if (_MatchesFilter(project)
+			&& (query.IsEmpty() || project.name.IFindFirst(query.String()) >= 0)) {
+			fProjects.push_back(project);
+		}
+	}
+	fEmpty->SetText(!fAllProjects.empty()
+		? "No Matching Projects."
 		: "No Projects Yet. Choose New to Begin.");
 	auto less = [this](const Project& a, const Project& b) {
 		int64 left = fSettings.sortField == SortField::Created ? a.created : a.modified;
@@ -198,8 +218,9 @@ void MainWindow::MessageReceived(BMessage* message) {
 		case kMsgShowReplicant: _ShowReplicantMenu(); break;
 		case kMsgFilterProjects:
 			if (message->FindInt32("filter", &fFilter) == B_OK)
-				Reload();
+				_RefreshProjectList();
 			break;
+		case kMsgSearchProjects: _RefreshProjectList(); break;
 		case kMsgProjectsChanged:
 		case kMsgSettingsChanged: Reload(); break;
 		default: BWindow::MessageReceived(message); break;

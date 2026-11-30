@@ -34,6 +34,8 @@ if hum confirm "Continue?"; then
 	git show --name-status --oneline
 
 	hum style --foreground "#00f5d4" --bold "==> Step 2: Make Clean"
+	# hey returns an error when michi is already closed.
+	hey application/x-vnd.michi quit >/dev/null 2>&1 || true
 	make clean
 
 	hum style --foreground "#00bbf9" --bold "==> Step 3: Make"

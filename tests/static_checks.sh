@@ -9,6 +9,11 @@ done
 
 grep -q -- '-std=c++17' "$root/Makefile"
 grep -q '^NAME = michi$' "$root/Makefile"
+awk '
+	/hey application\/x-vnd\.michi quit/ { quit = NR }
+	/^[[:space:]]*make clean$/ { clean = NR }
+	END { exit !(quit && clean && quit < clean) }
+' "$root/build.sh"
 grep -q 'application/x-vnd.michi' "$root/resources/Michi.rdef"
 grep -q 'MCHI:created' "$root/src/Project.cpp"
 grep -q 'MCHI:modified' "$root/src/Project.cpp"
@@ -30,6 +35,8 @@ grep -q 'src/AboutWindow.cpp' "$root/Makefile"
 grep -q 'fEmptyStateInitialised' "$root/src/MainWindow.cpp"
 grep -q 'Random Colour' "$root/src/ProjectEditor.cpp"
 grep -q 'kMsgFilterProjects' "$root/src/MainWindow.cpp"
+grep -q 'SetModificationMessage(new BMessage(kMsgSearchProjects))' "$root/src/MainWindow.cpp"
+grep -q 'query.IsEmpty() || project.name.IFindFirst' "$root/src/MainWindow.cpp"
 grep -q 'kFilterUnfinished' "$root/src/MainWindow.cpp"
 grep -q 'kFilterNewest' "$root/src/MainWindow.cpp"
 grep -q 'kFilterToday' "$root/src/MainWindow.cpp"
