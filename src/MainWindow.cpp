@@ -7,6 +7,7 @@
 
 #include <Alert.h>
 #include <Application.h>
+#include <Bitmap.h>
 #include <Button.h>
 #include <LayoutBuilder.h>
 #include <ListView.h>
@@ -28,32 +29,35 @@ namespace {
 constexpr uint32 kMsgSearchProjects = 'srch';
 constexpr uint32 kMsgClearSearch = 'clsr';
 
-class ClearSearchButton : public BButton {
-public:
-	ClearSearchButton();
-	void Draw(BRect updateRect) override;
-};
-
-ClearSearchButton::ClearSearchButton()
-	: BButton("clear_search", "", new BMessage(kMsgClearSearch)) {
-	SetExplicitMinSize(BSize(28, 24));
-	SetToolTip("Clear search");
-}
-//---------------------------------------------------------------------------------------------------------------------------------//
-
-
-void ClearSearchButton::Draw(BRect updateRect) {
-	BButton::Draw(updateRect);
-	const BRect bounds = Bounds();
-	const float x = static_cast<int>(bounds.Width() / 2);
-	const float y = static_cast<int>(bounds.Height() / 2);
-	PushState();
-	SetHighColor(ui_color(B_CONTROL_TEXT_COLOR));
-	StrokeRect(BRect(x - 4, y - 2, x + 4, y + 6));
-	StrokeLine(BPoint(x - 6, y - 4), BPoint(x + 6, y - 4));
-	StrokeLine(BPoint(x - 2, y - 6), BPoint(x + 2, y - 6));
-	StrokeLine(BPoint(x, y), BPoint(x, y + 4));
-	PopState();
+BButton* MakeClearSearchButton() {
+	BButton* button = new BButton("clear_search", nullptr, new BMessage(kMsgClearSearch));
+	button->SetExplicitMinSize(BSize(40, 32));
+	button->SetToolTip("Clear search");
+	BBitmap icon(BRect(0, 0, 17, 17), B_RGBA32);
+	if (icon.InitCheck() == B_OK) {
+		const rgb_color colour = ui_color(B_CONTROL_TEXT_COLOR);
+		auto* bits = static_cast<uint8*>(icon.Bits());
+		std::memset(bits, 0, icon.BitsLength());
+		for (int y = 0; y < 18; ++y) {
+			for (int x = 0; x < 18; ++x) {
+				const bool handle = y >= 1 && y <= 2 && x >= 6 && x <= 11;
+				const bool lid = y >= 3 && y <= 4 && x >= 1 && x <= 16;
+				const bool bin = y >= 6 && y <= 16 && x >= 3 && x <= 14
+					&& (y >= 15 || x <= 4 || x >= 13 || x == 7 || x == 10);
+				if (handle || lid || bin) {
+					uint8* pixel = bits + y * icon.BytesPerRow() + x * 4;
+					pixel[0] = colour.blue;
+					pixel[1] = colour.green;
+					pixel[2] = colour.red;
+					pixel[3] = 255;
+				}
+			}
+		}
+		if (button->SetIcon(&icon, 0) == B_OK)
+			return button;
+	}
+	button->SetLabel("Clear");
+	return button;
 }
 //---------------------------------------------------------------------------------------------------------------------------------//
 
@@ -162,7 +166,7 @@ MainWindow::MainWindow(ProjectStore& store, Settings& settings)
 		.End()
 		.AddGroup(B_HORIZONTAL)
 			.Add(fSearch, 1)
-			.Add(new ClearSearchButton())
+			.Add(MakeClearSearchButton())
 		.End()
 		.Add(fEmpty)
 		.Add(new BScrollView("project_scroll", fList, 0, false, true), 1)

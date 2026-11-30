@@ -39,6 +39,7 @@ grep -q 'Random Colour' "$root/src/ProjectEditor.cpp"
 grep -q 'kMsgFilterProjects' "$root/src/MainWindow.cpp"
 grep -q 'SetModificationMessage(new BMessage(kMsgSearchProjects))' "$root/src/MainWindow.cpp"
 grep -A 4 'case kMsgClearSearch:' "$root/src/MainWindow.cpp" | grep -Fq 'fSearch->SetText("");'
+grep -Fq 'button->SetIcon(&icon, 0)' "$root/src/MainWindow.cpp"
 grep -q 'query.IsEmpty() || project.name.IFindFirst' "$root/src/MainWindow.cpp"
 grep -q 'kFilterUnfinished' "$root/src/MainWindow.cpp"
 grep -q 'kFilterNewest' "$root/src/MainWindow.cpp"
