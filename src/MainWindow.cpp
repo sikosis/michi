@@ -20,10 +20,12 @@
 #include <ScrollView.h>
 #include <StringView.h>
 #include <TextControl.h>
+#include <TranslationUtils.h>
 
 #include <algorithm>
 #include <ctime>
 #include <cstring>
+#include <memory>
 
 namespace {
 constexpr uint32 kMsgSearchProjects = 'srch';
@@ -33,29 +35,9 @@ BButton* MakeClearSearchButton() {
 	BButton* button = new BButton("clear_search", nullptr, new BMessage(kMsgClearSearch));
 	button->SetExplicitMinSize(BSize(40, 32));
 	button->SetToolTip("Clear search");
-	BBitmap icon(BRect(0, 0, 17, 17), B_RGBA32);
-	if (icon.InitCheck() == B_OK) {
-		const rgb_color colour = ui_color(B_CONTROL_TEXT_COLOR);
-		auto* bits = static_cast<uint8*>(icon.Bits());
-		std::memset(bits, 0, icon.BitsLength());
-		for (int y = 0; y < 18; ++y) {
-			for (int x = 0; x < 18; ++x) {
-				const bool handle = y >= 1 && y <= 2 && x >= 6 && x <= 11;
-				const bool lid = y >= 3 && y <= 4 && x >= 1 && x <= 16;
-				const bool bin = y >= 6 && y <= 16 && x >= 3 && x <= 14
-					&& (y >= 15 || x <= 4 || x >= 13 || x == 7 || x == 10);
-				if (handle || lid || bin) {
-					uint8* pixel = bits + y * icon.BytesPerRow() + x * 4;
-					pixel[0] = colour.blue;
-					pixel[1] = colour.green;
-					pixel[2] = colour.red;
-					pixel[3] = 255;
-				}
-			}
-		}
-		if (button->SetIcon(&icon, 0) == B_OK)
-			return button;
-	}
+	std::unique_ptr<BBitmap> icon(BTranslationUtils::GetBitmap('PNG ', 1));
+	if (icon && button->SetIcon(icon.get(), 0) == B_OK)
+		return button;
 	button->SetLabel("Clear");
 	return button;
 }

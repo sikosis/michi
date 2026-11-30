@@ -53,3 +53,7 @@ The SVG in `artwork/` is the editable icon source. The Deskbar item draws the
 same winding-path mark with native Haiku drawing calls so it remains sharp at
 any Deskbar size.
 
+The search button uses `resources/clear-search.png`, bundled in the executable.
+After editing `artwork/clear-search.svg`, regenerate the PNG with
+`rsvg-convert -o resources/clear-search.png artwork/clear-search.svg`.
+

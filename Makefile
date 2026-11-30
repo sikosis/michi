@@ -19,7 +19,7 @@ SRCS = \
 RDEFS = resources/Michi.rdef
 RSRCS =
 
-LIBS = be $(STDCPPLIBS)
+LIBS = be translation $(STDCPPLIBS)
 LIBPATHS =
 SYSTEM_INCLUDE_PATHS =
 LOCAL_INCLUDE_PATHS = src
