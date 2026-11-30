@@ -3,7 +3,7 @@
 
 #include <SupportDefs.h>
 
-#define MICHI_VERSION "0.43"
+#define MICHI_VERSION "0.44"
 
 constexpr const char* kAppSignature = "application/x-vnd.michi";
 constexpr const char* kProjectMimeType = "application/x-vnd.michi-project";

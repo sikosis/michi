@@ -26,6 +26,37 @@
 
 namespace {
 constexpr uint32 kMsgSearchProjects = 'srch';
+constexpr uint32 kMsgClearSearch = 'clsr';
+
+class ClearSearchButton : public BButton {
+public:
+	ClearSearchButton();
+	void Draw(BRect updateRect) override;
+};
+
+ClearSearchButton::ClearSearchButton()
+	: BButton("clear_search", "", new BMessage(kMsgClearSearch)) {
+	SetExplicitMinSize(BSize(28, 24));
+	SetToolTip("Clear search");
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+void ClearSearchButton::Draw(BRect updateRect) {
+	BButton::Draw(updateRect);
+	const BRect bounds = Bounds();
+	const float x = static_cast<int>(bounds.Width() / 2);
+	const float y = static_cast<int>(bounds.Height() / 2);
+	PushState();
+	SetHighColor(ui_color(B_CONTROL_TEXT_COLOR));
+	StrokeRect(BRect(x - 4, y - 2, x + 4, y + 6));
+	StrokeLine(BPoint(x - 6, y - 4), BPoint(x + 6, y - 4));
+	StrokeLine(BPoint(x - 2, y - 6), BPoint(x + 2, y - 6));
+	StrokeLine(BPoint(x, y), BPoint(x, y + 4));
+	PopState();
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
 
 enum : uint32 {
 	kSmallReplicant = 'rpsm',
@@ -129,7 +160,10 @@ MainWindow::MainWindow(ProjectStore& store, Settings& settings)
 			.AddGlue()
 			.Add(filterField)
 		.End()
-		.Add(fSearch)
+		.AddGroup(B_HORIZONTAL)
+			.Add(fSearch, 1)
+			.Add(new ClearSearchButton())
+		.End()
 		.Add(fEmpty)
 		.Add(new BScrollView("project_scroll", fList, 0, false, true), 1)
 		.AddGroup(B_HORIZONTAL)
@@ -221,6 +255,11 @@ void MainWindow::MessageReceived(BMessage* message) {
 				_RefreshProjectList();
 			break;
 		case kMsgSearchProjects: _RefreshProjectList(); break;
+		case kMsgClearSearch:
+			fSearch->SetText("");
+			fSearch->MakeFocus();
+			_RefreshProjectList();
+			break;
 		case kMsgProjectsChanged:
 		case kMsgSettingsChanged: Reload(); break;
 		default: BWindow::MessageReceived(message); break;

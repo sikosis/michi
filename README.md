@@ -40,8 +40,8 @@ between created or modified time and reverse the direction. The main window can
 filter projects by completion, by whether they were modified today, or by
 whether they were modified within the last 30 days.
 The **Search** field narrows the list by project name as you type. It ignores
-letter case and works alongside the selected filter. Clear it to see all
-projects allowed by that filter.
+letter case and works alongside the selected filter. Click the trash icon
+beside Search to clear the text and see all projects allowed by that filter.
 
 Double-click a project to edit it, or right-click it for Edit and Delete actions.
 The bottom-right **Replicant** button offers two-project, five-project, and large

@@ -11,7 +11,7 @@ grep -q -- '-std=c++17' "$root/Makefile"
 grep -q '^NAME = michi$' "$root/Makefile"
 awk '
 	/hey application\/x-vnd\.michi quit/ { quit = NR }
-	/^[[:space:]]*make clean$/ { clean = NR }
+	/^[[:space:]]*make clean([[:space:]]|$)/ { clean = NR }
 	END { exit !(quit && clean && quit < clean) }
 ' "$root/build.sh"
 grep -q 'application/x-vnd.michi' "$root/resources/Michi.rdef"
@@ -27,17 +27,18 @@ grep -q 'SetAppHint' "$root/src/MichiApp.cpp"
 grep -q 'deskbar.AddItem(&info.ref)' "$root/src/MichiApp.cpp"
 grep -q 'deskbar.RemoveItem(kDeskbarItemName)' "$root/src/MichiApp.cpp"
 grep -q '_EXPORT BView\* instantiate_deskbar_item' "$root/src/DeskbarView.h"
-grep -Fqx '#define MICHI_VERSION "0.43"' "$root/src/Constants.h"
-grep -Fqx 'PACKAGE_VERSION ?= 0.43' "$root/Makefile"
-grep -Fq 'short_info = "michi v0.43"' "$root/resources/Michi.rdef"
+grep -Fqx '#define MICHI_VERSION "0.44"' "$root/src/Constants.h"
+grep -Fqx 'PACKAGE_VERSION ?= 0.44' "$root/Makefile"
+grep -Fq 'short_info = "michi v0.44"' "$root/resources/Michi.rdef"
 grep -q 'major = 0' "$root/resources/Michi.rdef"
 grep -q 'middle = 4' "$root/resources/Michi.rdef"
-grep -q 'minor = 3' "$root/resources/Michi.rdef"
+grep -q 'minor = 4,' "$root/resources/Michi.rdef"
 grep -q 'src/AboutWindow.cpp' "$root/Makefile"
 grep -q 'fEmptyStateInitialised' "$root/src/MainWindow.cpp"
 grep -q 'Random Colour' "$root/src/ProjectEditor.cpp"
 grep -q 'kMsgFilterProjects' "$root/src/MainWindow.cpp"
 grep -q 'SetModificationMessage(new BMessage(kMsgSearchProjects))' "$root/src/MainWindow.cpp"
+grep -A 4 'case kMsgClearSearch:' "$root/src/MainWindow.cpp" | grep -Fq 'fSearch->SetText("");'
 grep -q 'query.IsEmpty() || project.name.IFindFirst' "$root/src/MainWindow.cpp"
 grep -q 'kFilterUnfinished' "$root/src/MainWindow.cpp"
 grep -q 'kFilterNewest' "$root/src/MainWindow.cpp"
