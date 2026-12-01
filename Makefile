@@ -85,9 +85,4 @@ hpkg: default
 	package create -C "$(PACKAGE_STAGE)" "$(PACKAGE_FILE)"; \
 	test -f "$(PACKAGE_FILE)"; \
 	echo "Created $(PACKAGE_FILE)"
-	@if [ -f "/boot/home/config/non-packaged/bin/umami" ]; then \
-		/boot/home/config/non-packaged/bin/umami publish $(PACKAGE_FILE)
-	else \
-		echo "umami: not available to publish. all good."; \
-		exit 1; \
-	fi
+	@[ -f "/boot/home/config/non-packaged/bin/umami" ] && /boot/home/config/non-packaged/bin/umami publish $(PACKAGE_FILE)
