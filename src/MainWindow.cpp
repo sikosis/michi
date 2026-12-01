@@ -2,6 +2,7 @@
 
 #include "Constants.h"
 #include "ProjectEditor.h"
+#include "ProjectFilter.h"
 #include "ProjectItem.h"
 #include "ProjectReplicantView.h"
 
@@ -49,30 +50,6 @@ enum : uint32 {
 	kMediumReplicant = 'rpmd',
 	kLargeReplicant = 'rplg'
 };
-
-enum : int32 {
-	kFilterAll = 0,
-	kFilterUnfinished,
-	kFilterFinished,
-	kFilterToday,
-	kFilterNewest,
-	kFilterOldest
-};
-
-constexpr int64 kMonthUsecs = 30LL * 24 * 60 * 60 * 1000000;
-
-int64 StartOfToday() {
-	time_t now = time(nullptr);
-	struct tm localTime;
-	if (localtime_r(&now, &localTime) == nullptr)
-		return 0;
-	localTime.tm_hour = 0;
-	localTime.tm_min = 0;
-	localTime.tm_sec = 0;
-	time_t start = mktime(&localTime);
-	return start == static_cast<time_t>(-1) ? 0 : static_cast<int64>(start) * 1000000;
-}
-//---------------------------------------------------------------------------------------------------------------------------------//
 
 class ProjectListView : public BListView {
     public:
@@ -165,6 +142,7 @@ MainWindow::MainWindow(ProjectStore& store, Settings& settings)
 		fWatching = true;
 	}
 	Reload();
+	fSearch->MakeFocus();
 }
 //---------------------------------------------------------------------------------------------------------------------------------//
 
@@ -195,8 +173,7 @@ void MainWindow::_RefreshProjectList() {
 	BString query(fSearch->Text());
 	query.Trim();
 	for (const Project& project : fAllProjects) {
-		if (_MatchesFilter(project)
-			&& (query.IsEmpty() || project.name.IFindFirst(query.String()) >= 0)) {
+		if (MatchesProjectFilter(project, fFilter, query)) {
 			fProjects.push_back(project);
 		}
 	}
@@ -277,7 +254,7 @@ void MainWindow::_ShowProjectMenu(BPoint where) {
 void MainWindow::_ShowReplicant(float width, float height) {
 	BWindow* window = new BWindow(BRect(0, 0, width, height), kReplicantWindowTitle,
 		B_TITLED_WINDOW, B_NOT_ZOOMABLE | B_NOT_RESIZABLE | B_CLOSE_ON_ESCAPE);
-	window->AddChild(new ProjectReplicantView(window->Bounds()));
+	window->AddChild(new ProjectReplicantView(window->Bounds(), fFilter, fSearch->Text()));
 	window->CenterOnScreen();
 	window->Show();
 }
@@ -304,17 +281,6 @@ void MainWindow::_ShowReplicantMenu() {
 //---------------------------------------------------------------------------------------------------------------------------------//
 
 
-bool MainWindow::_MatchesFilter(const Project& project) const {
-	switch (fFilter) {
-		case kFilterUnfinished: return project.progress < 100;
-		case kFilterFinished: return project.progress == 100;
-		case kFilterToday: return project.modified >= StartOfToday();
-		case kFilterNewest: return project.modified >= real_time_clock_usecs() - kMonthUsecs;
-		case kFilterOldest: return project.modified < real_time_clock_usecs() - kMonthUsecs;
-		default: return true;
-	}
-}
-//---------------------------------------------------------------------------------------------------------------------------------//
 
 
 Project* MainWindow::_SelectedProject() {

@@ -1,6 +1,7 @@
 #include "ProjectReplicantView.h"
 
 #include "Constants.h"
+#include "ProjectFilter.h"
 
 #include <ClassInfo.h>
 #include <Dragger.h>
@@ -30,16 +31,23 @@ Unpack(uint32 value) {
 //---------------------------------------------------------------------------------------------------------------------------------//
 }
 
-ProjectReplicantView::ProjectReplicantView(BRect frame)
+ProjectReplicantView::ProjectReplicantView(BRect frame, int32 filter, const char* query)
 	: BView(frame, "michi project display", B_FOLLOW_NONE,
-		B_WILL_DRAW | B_FRAME_EVENTS), fWatching(false) {
+		B_WILL_DRAW | B_FRAME_EVENTS), fWatching(false), fFilter(filter), fQuery(query) {
+	fQuery.Trim();
 	_AddDragger();
 }
 //---------------------------------------------------------------------------------------------------------------------------------//
 
 
 ProjectReplicantView::ProjectReplicantView(BMessage* archive)
-	: BView(archive), fWatching(false) {
+	: BView(archive), fWatching(false), fFilter(kFilterAll) {
+	int32 filter;
+	if (archive->FindInt32("project_filter", &filter) == B_OK)
+		fFilter = filter;
+	const char* query;
+	if (archive->FindString("project_query", &query) == B_OK)
+		fQuery.SetTo(query).Trim();
 }
 //---------------------------------------------------------------------------------------------------------------------------------//
 
@@ -62,7 +70,9 @@ ProjectReplicantView::Instantiate(BMessage* archive) {
 status_t
 ProjectReplicantView::Archive(BMessage* archive, bool deep) const {
 	status_t status = BView::Archive(archive, deep);
-	if (status != B_OK)
+	if (status != B_OK
+		|| (status = archive->AddInt32("project_filter", fFilter)) != B_OK
+		|| (status = archive->AddString("project_query", fQuery.String())) != B_OK)
 		return status;
 	return archive->AddString("add_on", kAppSignature);
 }
@@ -114,6 +124,10 @@ ProjectReplicantView::Draw(BRect updateRect) {
 	SetFont(be_plain_font);
 
 	float y = kHeaderHeight;
+	if (fProjects.empty()) {
+		DrawString("No matching projects.", BPoint(kInset, y + 14));
+		return;
+	}
 	int32 visibleCount = std::max<int32>(0,
 		static_cast<int32>((bounds.bottom - y - 24) / kRowHeight));
 	int32 count = std::min<int32>(visibleCount, static_cast<int32>(fProjects.size()));
@@ -196,6 +210,10 @@ void
 ProjectReplicantView::_Reload() {
 	if (fStore.LoadAll(fProjects) != B_OK)
 		fProjects.clear();
+	fProjects.erase(std::remove_if(fProjects.begin(), fProjects.end(),
+		[this](const Project& project) {
+			return !MatchesProjectFilter(project, fFilter, fQuery);
+		}), fProjects.end());
 	std::stable_sort(fProjects.begin(), fProjects.end(),
 		[](const Project& left, const Project& right) {
 			if (left.modified == right.modified)

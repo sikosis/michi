@@ -46,7 +46,8 @@ beside Search to clear the text and see all projects allowed by that filter.
 Double-click a project to edit it, or right-click it for Edit and Delete actions.
 The bottom-right **Replicant** button offers two-project, five-project, and large
 read-only displays. Enable **Show Replicants** in Deskbar, then drag the display's
-corner handle onto the Desktop. Replicants refresh when projects are added,
+corner handle onto the Desktop. Each replicant keeps the Search text and Filter
+selected when its preview was opened. Replicants refresh when projects are added,
 edited, or removed, and also check for changes every 30 seconds.
 
 The SVG in `artwork/` is the editable icon source. The Deskbar item draws the

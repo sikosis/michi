@@ -28,7 +28,6 @@ class MainWindow : public BWindow {
         void _ShowProjectMenu(BPoint where);
         void _ShowReplicant(float width, float height);
         void _ShowReplicantMenu();
-        bool _MatchesFilter(const Project& project) const;
         void _RefreshProjectList();
         void _UpdateEmptyState();
 

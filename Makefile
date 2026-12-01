@@ -38,7 +38,7 @@ INSTALL_DIR ?= $(shell finddir B_USER_NONPACKAGED_DIRECTORY)/apps
 
 # Keep the package version in sync with src/Constants.h and resources/Michi.rdef.
 PACKAGE_NAME ?= $(NAME)
-PACKAGE_VERSION ?= 0.44
+PACKAGE_VERSION ?= 0.45
 PACKAGE_REVISION ?= 1
 PACKAGE_ARCH ?= $(shell getarch)
 PACKAGE_STAGE := $(CURDIR)/package

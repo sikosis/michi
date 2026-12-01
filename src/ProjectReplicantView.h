@@ -13,7 +13,7 @@
 
 class _EXPORT ProjectReplicantView : public BView {
 public:
-	explicit ProjectReplicantView(BRect frame);
+	ProjectReplicantView(BRect frame, int32 filter, const char* query);
 	explicit ProjectReplicantView(BMessage* archive);
 	~ProjectReplicantView() override;
 
@@ -35,6 +35,8 @@ private:
 	std::vector<Project> fProjects;
 	node_ref fWatchedDirectory;
 	bool fWatching;
+	int32 fFilter;
+	BString fQuery;
 	std::unique_ptr<BMessageRunner> fRefreshRunner;
 };
 
